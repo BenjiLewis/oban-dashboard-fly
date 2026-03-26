@@ -1,0 +1,37 @@
+# Oban Web Dashboard — standalone monitoring UI for Oban job queues
+# Docs: https://hexdocs.pm/oban_web/standalone.html
+#
+# Required Fly secrets (set via `fly secrets set`):
+#   DATABASE_URL       - Postgres connection string (direct connection, not PgBouncer)
+#   BASIC_AUTH_USER    - Dashboard login username
+#   BASIC_AUTH_PASS    - Dashboard login password
+
+app = 'your-app-name'
+primary_region = 'iad'
+
+[build]
+  dockerfile = 'Dockerfile'
+
+[env]
+  OBAN_PREFIX = 'public'
+  PORT = '8080'
+  ECTO_IPV6 = "true"
+  ERL_AFLAGS = "-proto_dist inet6_tcp"
+  ERL_INETRC = "/app/inetrc"
+  HOST = "your-app-name.fly.dev"
+
+[processes]
+  app = ""
+
+[http_service]
+  processes = ["app"]
+  internal_port = 8080
+  force_https = true
+  auto_stop_machines = 'suspend'
+  auto_start_machines = true
+  min_machines_running = 0
+
+[[vm]]
+  cpu_kind = "shared"
+  cpus = 1
+  memory = 256
